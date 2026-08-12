@@ -1,0 +1,42 @@
+Gate 1: Linting  - terraform fmt and terraform validate
+
+C:\Users\labuser\Documents\project>terraform fmt
+
+C:\Users\labuser\Documents\project>terraform validate
+Success! The configuration is valid.
+
+Gate 2: DryRun  - terraform plan
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "Standard_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "WindowsServer"
+          + publisher = "MicrosoftWindowsServer"
+          + sku       = "2022-datacenter-azure-edition"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+Plan: 13 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + load_balancer_public_ip = (known after apply)
+  + resource_group_name     = "rg-iaccode-demo"
+  + vm_private_ip           = (known after apply)
+
+
+Gate 3: Idempotency - terraform apply
+
+No changes. Your infrastructure matches the configuration.
+
+Gate 4: Bounded scopes
+
+change in the terraform configuration will make the change only in particular resource.

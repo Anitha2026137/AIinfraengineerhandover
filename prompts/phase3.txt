@@ -1,0 +1,42 @@
+FIRST EVENT
+08/12/2026 08:19:39.033 UTC is the first clear incident signal: CPU jumps to 83.6452% and memory jumps to 43.1821% from 35.0452% at 08:19:34.017.
+
+ROOT CAUSE
+Sustained CPU saturation on winprivvm01 (100% for most samples after 08:19:44.080) caused compute starvation, with concurrent memory elevation, i.e., host-level resource exhaustion primarily CPU-bound.
+
+EVIDENCE CHAIN
+
+08:19:34.017 → CPU 10.7478%, Memory 35.0452% → baseline just before incident, not saturated.
+08:19:39.033 → CPU 83.6452%, Memory 43.1821% → abrupt step change marking onset.
+08:19:44.080 → CPU 100%, Memory 43.1769% → saturation reached.
+08:19:49.174 to 08:20:04.440 → CPU remains 100% across all listed samples → sustained saturation, not transient spike.
+08:22:10.394 through 08:23:47.020 → CPU repeatedly 100% for extended window → persistent degraded state continued later.
+LogicalDisk free space ~91.20% throughout and Avg Disk sec/Transfer very low (~0.00018 to 0.0019) → disk is not the bottleneck, reinforcing CPU as primary cause.
+BLAST RADIUS
+Directly affected: workloads running on winprivvm01 (host compute capacity exhausted).
+Likely symptoms on that host: request processing latency/timeouts and admin responsiveness degradation.
+Not evidenced as primary impact: disk-capacity or disk-latency-driven services (disk metrics remain healthy).
+Not determinable from provided evidence: exact application/service names.
+IMMEDIATE ACTION
+Fastest restoration is to remove CPU pressure on winprivvm01 immediately (stop/kill load-generating processes), because evidence shows persistent 100% CPU is the active failure condition.
+
+5-WHY (anchored to evidence)
+
+Why was service degraded?
+CPU was saturated at 100% for long periods (08:19:44.080 onward; many 100% samples through 08:23:47.020).
+Why was CPU saturated?
+There was an abrupt CPU demand surge from 10.7478% to 83.6452% in one interval (08:19:34.017 → 08:19:39.033), then to 100% (08:19:44.080).
+Why do we attribute this to compute pressure vs disk/network?
+Disk stayed healthy: ~91.2% free and very low disk transfer latency across the window.
+Why did impact persist instead of auto-recovering?
+CPU remained pegged at 100% across consecutive samples over multiple minutes (08:19:44 to 08:20:04, and again 08:22:10 to 08:23:47).
+Why is immediate compute relief the right fix?
+The active abnormal metric is sustained CPU saturation; relieving CPU pressure directly addresses the only persistent bottleneck evidenced.
+TIMELINE (first event to current state)
+08:19:34.017: Pre-incident baseline (CPU 10.7478%, Memory 35.0452%).
+08:19:39.033: First incident evidence (CPU 83.6452%, Memory 43.1821%).
+08:19:44.080: CPU reaches 100%.
+08:19:49.174 to 08:20:04.440: CPU remains 100% continuously in shown samples.
+08:21:50.105: Later sample set begins with memory ~33.30% (CPU blank on this single row).
+08:22:05.316: CPU returns to near-saturation 99.2445%.
+
